@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>回合角色模拟器</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f0f4fa; padding: 16px; }
+        .tip-bar { background-color: #fff8d6; border: 1px solid #d4b468; border-radius: 12px; padding: 14px; font-size: 17px; color: #8b5700; text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 24px; color: #2c3e50; margin-bottom: 16px; }
+        .btn-group { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+        button { padding: 10px 18px; border-radius: 10px; border: none; font-size: 16px; cursor: pointer; }
+        #resetAll { background: #ffffff; color: #216ed9; border: 1px solid #b8a068; }
+        #copyRecord { background: #3a4a5c; color: white; }
+        .count-text { font-size: 17px; color: #666; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid #d4b468; border-radius: 10px; overflow: hidden; }
+        th, td { border: 1px solid #d4b468; padding: 8px 4px; text-align: center; font-size: 14px; }
+        th { background-color: #fff8d6; color: #2c3e50; }
+        .round-cell { background-color: #fff8d6; font-weight: bold; }
+        .remark-small { font-size: 12px; color: #000000; margin-top: 4px; font-weight: normal; }
+        .red-text { color: #e53935; font-weight: bold; }
+        .record-box { margin-top: 20px; background: #ffffff; border-radius: 10px; padding: 16px; }
+        .record-box h2 { font-size: 20px; margin-bottom: 12px; color: #2c3e50; }
+        .record-item { font-size: 15px; margin: 4px 0; color: #333; }
+        .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 99; }
+        .modal { background: white; border-radius: 12px; padding: 20px; width: 85%; max-width: 340px; }
+        .modal h3 { margin-bottom: 14px; }
+        .opt-btn { display: block; width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }
+        .opt-btn:hover { background: #f5f5f5; }
+        .close-modal { width: 100%; margin-top: 10px; background: #3a4a5c; color: white; }
+    </style>
+</head>
+<body>
+    <div class="tip-bar">红色对小兵，其他对boss</div>
+    <h1>回合角色模拟器</h1>
+    <div class="btn-group">
+        <button id="resetAll">全部重开</button>
+        <button id="copyRecord">复制记录</button>
+        <span class="count-text">已完成 <span id="doneNum">0</span> / 10 回合</span>
+    </div>
+    <table id="mainTable">
+        <thead><tr><th>回合</th><th>孔融</th><th>张邈</th><th>张昭</th><th>张飞</th><th>董奉</th></tr></thead>
+        <tbody>
+            <tr data-round="1"><td class="round-cell">第1回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="1" data-char="kongrong">-</td><td class="cell" data-round="1" data-char="zhangmiao">-</td><td class="cell" data-round="1" data-char="zhangzhao">-</td><td class="cell" data-round="1" data-char="zhangfei">-</td><td class="cell" data-round="1" data-char="dongfeng">-</td></tr>
+            <tr data-round="2"><td class="round-cell">第2回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="2" data-char="kongrong">-</td><td class="cell" data-round="2" data-char="zhangmiao">-</td><td class="cell" data-round="2" data-char="zhangzhao">-</td><td class="cell" data-round="2" data-char="zhangfei">-</td><td class="cell" data-round="2" data-char="dongfeng">-</td></tr>
+            <tr data-round="3"><td class="round-cell">第3回合<div class="remark-small">（剩1个小兵）</div></td><td class="cell" data-round="3" data-char="kongrong">-</td><td class="cell" data-round="3" data-char="zhangmiao">-</td><td class="cell" data-round="3" data-char="zhangzhao">-</td><td class="cell" data-round="3" data-char="zhangfei">-</td><td class="cell" data-round="3" data-char="dongfeng">-</td></tr>
+            <tr data-round="4"><td class="round-cell">第4回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="4" data-char="kongrong">-</td><td class="cell" data-round="4" data-char="zhangmiao">-</td><td class="cell" data-round="4" data-char="zhangzhao">-</td><td class="cell" data-round="4" data-char="zhangfei">-</td><td class="cell" data-round="4" data-char="dongfeng">-</td></tr>
+            <tr data-round="5"><td class="round-cell">第5回合<div class="remark-small">（剩2个小兵）</div></td><td class="cell" data-round="5" data-char="kongrong">-</td><td class="cell" data-round="5" data-char="zhangmiao">-</td><td class="cell" data-round="5" data-char="zhangzhao">-</td><td class="cell" data-round="5" data-char="zhangfei">-</td><td class="cell" data-round="5" data-char="dongfeng">-</td></tr>
+            <tr data-round="6"><td class="round-cell">第6回合<div class="remark-small">（剩2个小兵）</div></td><td class="cell" data-round="6" data-char="kongrong">-</td><td class="cell" data-round="6" data-char="zhangmiao">-</td><td class="cell" data-round="6" data-char="zhangzhao">-</td><td class="cell" data-round="6" data-char="zhangfei">-</td><td class="cell" data-round="6" data-char="dongfeng">-</td></tr>
+            <tr data-round="7"><td class="round-cell">第7回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="7" data-char="kongrong">-</td><td class="cell" data-round="7" data-char="zhangmiao">-</td><td class="cell" data-round="7" data-char="zhangzhao">-</td><td class="cell" data-round="7" data-char="zhangfei">-</td><td class="cell" data-round="7" data-char="dongfeng">-</td></tr>
+            <tr data-round="8"><td class="round-cell">第8回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="8" data-char="kongrong">-</td><td class="cell" data-round="8" data-char="zhangmiao">-</td><td class="cell" data-round="8" data-char="zhangzhao">-</td><td class="cell" data-round="8" data-char="zhangfei">-</td><td class="cell" data-round="8" data-char="dongfeng">-</td></tr>
+            <tr data-round="9"><td class="round-cell">第9回合<div class="remark-small">（剩1个小兵）</div></td><td class="cell" data-round="9" data-char="kongrong">-</td><td class="cell" data-round="9" data-char="zhangmiao">-</td><td class="cell" data-round="9" data-char="zhangzhao">-</td><td class="cell" data-round="9" data-char="zhangfei">-</td><td class="cell" data-round="9" data-char="dongfeng">-</td></tr>
+            <tr data-round="10"><td class="round-cell">第10回合<div class="remark-small">（剩0个小兵）</div></td><td class="cell" data-round="10" data-char="kongrong">-</td><td class="cell" data-round="10" data-char="zhangmiao">-</td><td class="cell" data-round="10" data-char="zhangzhao">-</td><td class="cell" data-round="10" data-char="zhangfei">-</td><td class="cell" data-round="10" data-char="dongfeng">-</td></tr>
+        </tbody>
+    </table>
+    <div class="record-box"><h2>选择记录</h2><div id="recordList"></div></div>
+    <div class="modal-mask" id="modalMask"><div class="modal"><h3>选择小兵数量</h3><div id="optWrap"></div><button class="close-modal" id="closeModal">取消</button></div></div>
+<script>
+const data = {
+1:{0:{kongrong:"6A",zhangmiao:"5A",zhangzhao:"1A",zhangfei:'<span class="red-text">2AA4AA</span>',dongfeng:"3A"}},
+2:{0:{kongrong:"6A",zhangmiao:"5A",zhangzhao:"1A",zhangfei:'<span class="red-text">2AA4AA</span>',dongfeng:"3A"}},
+3:{1:{kongrong:"6A",zhangmiao:"1A",zhangzhao:"2A",zhangfei:'<span class="red-text">3A5AA</span>',dongfeng:"4A"}},
+4:{0:{kongrong:"6A",zhangmiao:"5A",zhangzhao:"2个",zhangfei:'<span class="red-text">3AAA4A(A)</span>',dongfeng:"1个"}},
+5:{2:{kongrong:"6A",zhangmiao:"1个",zhangzhao:"2A",zhangfei:'<span class="red-text">4个5A(A)</span>',dongfeng:'<span class="red-text">3A</span>'}},
+6:{2:{kongrong:"4A",zhangmiao:"6A",zhangzhao:"1A",zhangfei:"3A5A",dongfeng:"2A"}},
+7:{0:{kongrong:"6A",zhangmiao:"3A",zhangzhao:"2个",zhangfei:'<span class="red-text">4AA5A(A)</span>',dongfeng:"1A"}},
+8:{0:{kongrong:"7A",zhangmiao:"6A",zhangzhao:"3A",zhangfei:'2个<span class="red-text">4A5A(A)</span>',dongfeng:'<span class="red-text">1A</span>'},2:{kongrong:"7A",zhangmiao:"6A",zhangzhao:"3A",zhangfei:'<span class="red-text">2↑</span>4A5A(A)',dongfeng:'<span class="red-text">1A</span>'}},
+9:{1:{kongrong:"-",zhangmiao:"-",zhangzhao:"-",zhangfei:'<span class="red-text">4↑/A</span>(6A)',dongfeng:"-"},2:{kongrong:"-",zhangmiao:"-",zhangzhao:"-",zhangfei:'<span class="red-text">3↑/A</span>5A(A)',dongfeng:"-"}},
+10:{0:{kongrong:"-",zhangmiao:"-",zhangzhao:"-",zhangfei:"-",dongfeng:"-"}}
+};
+let record = {}, currentRound = null;
+const modalMask = document.getElementById('modalMask'), optWrap = document.getElementById('optWrap'), recordListDom = document.getElementById('recordList'), doneNumDom = document.getElementById('doneNum');
+document.querySelectorAll('.cell').forEach(el=>{ el.onclick=function(){ currentRound=this.dataset.round; optWrap.innerHTML=''; Object.keys(data[currentRound]).forEach(num=>{ const btn=document.createElement('button'); btn.className='opt-btn'; btn.innerText=`出现 ${num} 个小兵`; btn.onclick=()=>{ fillCell(currentRound,num); record[currentRound]=num; renderRecord(); modalMask.style.display='none'; }; optWrap.appendChild(btn); }); modalMask.style.display='flex'; }; });
+document.getElementById('closeModal').onclick=()=>modalMask.style.display='none';
+function fillCell(round,num){ const d=data[round][num]; for(const char of ['kongrong','zhangmiao','zhangzhao','zhangfei','dongfeng']) document.querySelector(`.cell[data-round="${round}"][data-char="${char}"]`).innerHTML=d[char]; }
+function renderRecord(){ let html='',done=0; for(let i=1;i<=10;i++){ if(record[i]!==undefined){html+=`<div class="record-item">第${i}回合：出现 ${record[i]} 个小兵</div>`;done++;}else html+=`<div class="record-item">第${i}回合：未选择</div>`;} recordListDom.innerHTML=html;doneNumDom.innerText=done; }
+document.getElementById('resetAll').onclick=()=>{record={};document.querySelectorAll('.cell').forEach(c=>c.innerText='-');renderRecord();};
+document.getElementById('copyRecord').onclick=async()=>{let txt='';for(let i=1;i<=10;i++)txt+=record[i]!==undefined?`第${i}回合：出现 ${record[i]} 个小兵\n`:`第${i}回合：未选择\n`;try{await navigator.clipboard.writeText(txt);alert('已复制');}catch(e){alert('复制失败');}};
+renderRecord();
+</script>
+</body>
+</html>
